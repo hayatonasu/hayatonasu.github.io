@@ -13,10 +13,15 @@ plugins:
 permalink: /blog/:year/:month/:day/:title/
 
 # Blog posts and the /blog/ index are kept out of sitemap.xml on request.
+# (Matched by type, not by path: with collections_dir: content the posts
+# live in content/_posts, so a path of "_posts" would match nothing.)
 defaults:
   - scope:
-      path: "_posts"
+      path: ""
+      type: "posts"
     values:
+      layout: post
+      lang: en
       sitemap: false
   - scope:
       path: "pages/blog.html"
@@ -52,8 +57,11 @@ kramdown:
   # MathJax's default delimiters, so no server-side math rendering happens.
   # Single-dollar $...$ math is *not* parsed specially by kramdown at all —
   # it passes straight through as literal text — but the MathJax config in
-  # _layouts/post.html also listens for $...$, so it still renders in the
-  # browser. This means both $...$ and $$...$$ work in post source.
+  # _includes/math-head.html also listens for $...$, so it still renders in
+  # the browser. Caveat: because kramdown does not know about $...$, it still
+  # applies Markdown rules inside it (a lone * or _ can turn into emphasis, and
+  # \\, \{ and \_ are treated as Markdown escapes). tools/obsidian_to_post.py
+  # therefore writes every inline formula as $$...$$, which kramdown protects.
   math_engine: mathjax
   syntax_highlighter: rouge
 
@@ -64,6 +72,7 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - README.md
+  - tools          # the Obsidian-to-post loader; not part of the site
 
 # Existing top-level HTML files (index.html, dcr_intro.html, ...) are
 # plain static files with no front matter, so Jekyll serves them as-is

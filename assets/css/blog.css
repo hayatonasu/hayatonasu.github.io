@@ -73,11 +73,11 @@
 .post-card-foot { display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; align-items: center; padding: 0.2rem 0 0; font-family: var(--sans); font-size: 0.8rem; }
 .post-card-foot a { color: var(--wine); text-decoration: none; }
 
-.post-rows { grid-template-columns: 1fr; gap: 0; }
-.post-rows .post-card { border-top: 1px solid var(--rule); padding: 0.7rem 0; }
+/* List view matches the Papers / Talks entries: a green rule down the left. */
+.post-rows { grid-template-columns: 1fr; gap: 0.4rem; }
+.post-rows .post-card { border-left: 3px solid var(--forest); background: #fff; border-radius: 4px; padding: 0.5rem 0.8rem; }
 .post-rows .post-card img, .post-rows .post-card-ph { display: none; }
 .post-rows .post-card-body { padding: 0; }
-.year-head { grid-column: 1 / -1; list-style: none; font-size: 1.3rem; font-weight: 600; color: var(--ink); margin-top: 1.2rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--ink); }
 
 @media (max-width: 540px) { .post-grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }

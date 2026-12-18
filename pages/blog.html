@@ -54,14 +54,13 @@ permalink: /blog/
                                 <button type="button" class="ctl" data-val="new">Newest</button>
                                 <button type="button" class="ctl" data-val="old">Oldest</button>
                                 <button type="button" class="ctl" data-val="title">Title A&ndash;Z</button>
-                                <button type="button" class="ctl" data-val="year">By year</button>
                             </span></span>
                         </div>
                         <ul id="post-list" class="post-grid">
                         {% for post in posts %}
                             {% assign plang = post.lang | default: "en" %}
                             {% assign porig = post.original_lang | default: plang %}
-                            <li class="post-card" data-lang="{{ plang }}" data-date="{{ post.date | date: '%Y-%m-%d' }}" data-title="{{ post.title | strip_html | escape }}" data-tags="{{ post.tags | join: '|' | escape }}" data-text="{{ post.summary | strip_html | escape }}">
+                            <li class="post-card" data-lang="{{ plang }}" data-ref="{{ post.ref | escape }}" data-primary="{% if plang == porig %}1{% else %}0{% endif %}" data-date="{{ post.date | date: '%Y-%m-%d' }}" data-title="{{ post.title | strip_html | escape }}" data-tags="{{ post.tags | join: '|' | escape }}" data-text="{{ post.summary | strip_html | escape }}">
                                 <a href="{{ post.url | relative_url }}" class="post-card-link">
                                     {% if post.cover %}
                                         <img src="{{ post.cover | relative_url }}" alt="{{ post.cover_alt | default: post.title | escape }}" loading="lazy">
@@ -109,39 +108,39 @@ permalink: /blog/
                             var state = { lang: 'all', view: 'cards', sort: 'new', tag: '', q: '' };
                             var qs = new URLSearchParams(location.search);
                             if (qs.get('tag')) state.tag = qs.get('tag');
+                            // A post that exists in both languages (same `ref`) is one entry:
+                            // "All" shows its original-language version, a language filter shows
+                            // that language's version, and a tag or search match on either version counts.
+                            var groups = {};
+                            cards.forEach(function (li, i) {
+                                var k = li.getAttribute('data-ref') || ('solo-' + i);
+                                (groups[k] = groups[k] || []).push(li);
+                            });
                             function cmp(a, b) {
                                 var da = a.getAttribute('data-date'), db = b.getAttribute('data-date');
                                 var ta = a.getAttribute('data-title'), tb = b.getAttribute('data-title');
                                 if (state.sort === 'old') return da < db ? -1 : da > db ? 1 : ta.localeCompare(tb);
                                 if (state.sort === 'title') return ta.localeCompare(tb) || (da < db ? 1 : -1);
-                                return da < db ? 1 : da > db ? -1 : ta.localeCompare(tb);   // new, year
+                                return da < db ? 1 : da > db ? -1 : ta.localeCompare(tb);
+                            }
+                            function matches(li) {
+                                var tags = li.getAttribute('data-tags').split('|');
+                                var hay = (li.getAttribute('data-title') + ' ' + li.getAttribute('data-text') + ' ' + tags.join(' ')).toLowerCase();
+                                return (!state.tag || tags.indexOf(state.tag) >= 0) && (!state.q || hay.indexOf(state.q) >= 0);
                             }
                             function render() {
-                                Array.prototype.forEach.call(list.querySelectorAll('li.year-head'), function (e) { e.remove(); });
-                                var items = cards.slice().sort(cmp);
-                                items.forEach(function (li) {
-                                    list.appendChild(li);
-                                    var tags = li.getAttribute('data-tags').split('|');
-                                    var hay = (li.getAttribute('data-title') + ' ' + li.getAttribute('data-text') + ' ' + tags.join(' ')).toLowerCase();
-                                    var ok = (state.lang === 'all' || li.getAttribute('data-lang') === state.lang)
-                                          && (!state.tag || tags.indexOf(state.tag) >= 0)
-                                          && (!state.q || hay.indexOf(state.q) >= 0);
-                                    li.style.display = ok ? '' : 'none';
+                                cards.slice().sort(cmp).forEach(function (li) { list.appendChild(li); li.style.display = 'none'; });
+                                Object.keys(groups).forEach(function (k) {
+                                    var g = groups[k];
+                                    if (!g.some(matches)) return;
+                                    var show = null;
+                                    if (state.lang === 'all') {
+                                        show = g.filter(function (l) { return l.getAttribute('data-primary') === '1'; })[0] || g[0];
+                                    } else {
+                                        show = g.filter(function (l) { return l.getAttribute('data-lang') === state.lang; })[0] || null;
+                                    }
+                                    if (show) show.style.display = '';
                                 });
-                                if (state.sort === 'year') {
-                                    var last = null;
-                                    items.forEach(function (li) {
-                                        if (li.style.display === 'none') return;
-                                        var y = li.getAttribute('data-date').slice(0, 4);
-                                        if (y !== last) {
-                                            var h = document.createElement('li');
-                                            h.className = 'year-head';
-                                            h.textContent = y;
-                                            list.insertBefore(h, li);
-                                            last = y;
-                                        }
-                                    });
-                                }
                                 list.className = 'post-grid' + (state.view === 'list' ? ' post-rows' : '');
                                 Array.prototype.forEach.call(document.querySelectorAll('.tag-btn'), function (b) {
                                     var on = state.tag !== '' && b.getAttribute('data-tag') === state.tag;

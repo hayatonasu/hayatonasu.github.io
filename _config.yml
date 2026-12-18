@@ -27,14 +27,6 @@ defaults:
       path: "pages/blog.html"
     values:
       sitemap: false
-  - scope:
-      path: "pages/blog-tags.html"
-    values:
-      sitemap: false
-  - scope:
-      path: "pages/blog-archive.html"
-    values:
-      sitemap: false
 
 # Comments under posts (Giscus). Off until you fill this in and set
 # enabled: true; see _includes/comments.html for the one-time setup.

@@ -82,8 +82,7 @@ the English and Japanese versions, so each links to the other), `summary`
 Each language is its own file. The Japanese file's name ends in `-ja`
 (`2026-12-18-my-post-ja.md`); both carry the same `ref`. The page shows
 "Originally written in ..." or "Translated from ... by Claude" and a link to
-the other version; `/blog/` is a card grid (head picture, title, summary) with an EN / 日本語 badge, original vs
-translation, and a language filter.
+the other version; `/blog/` is a card grid (head picture, title, summary) with an EN / 日本語 badge, original vs translation, and controls for language, view (Cards / List) sort (Newest, Oldest, Title A-Z, By year), a search box, and clickable tags that filter the list (a tag chip on a post links to `/blog/?tag=name`).
 
 ### From an Obsidian note (`tools/`)
 

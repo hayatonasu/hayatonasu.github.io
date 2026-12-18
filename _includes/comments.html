@@ -1,0 +1,29 @@
+{% comment %}
+Giscus comments (stored as GitHub Discussions on the repo). OFF by default:
+nothing is loaded unless _config.yml has comments.enabled: true AND both ids
+are filled in. Turn a single post off with `comments: false` in its front
+matter. Setup (once): enable Discussions on the repo, install the giscus app
+on it, then copy repo_id and category_id from https://giscus.app into
+_config.yml. One thread per page URL, so the English and Japanese versions of
+a post have separate threads.
+{% endcomment %}
+{% if site.comments.enabled and site.comments.repo_id and site.comments.category_id and page.comments != false %}
+<div class="post-comments" style="margin-top:2.5em;">
+    <h2 class="w3-large" style="color:#42602D;"><b>{% if lang == "ja" %}コメント{% else %}Comments{% endif %}</b></h2>
+    <p style="font-size:0.85em; color:#777;">{% if lang == "ja" %}コメントにはGitHubアカウントが必要です。{% else %}Comments use your GitHub account.{% endif %}</p>
+    <script src="https://giscus.app/client.js"
+            data-repo="{{ site.comments.repo }}"
+            data-repo-id="{{ site.comments.repo_id }}"
+            data-category="{{ site.comments.category }}"
+            data-category-id="{{ site.comments.category_id }}"
+            data-mapping="pathname"
+            data-strict="1"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="bottom"
+            data-theme="light"
+            data-lang="{{ lang }}"
+            crossorigin="anonymous"
+            async></script>
+</div>
+{% endif %}

@@ -27,6 +27,23 @@ defaults:
       path: "pages/blog.html"
     values:
       sitemap: false
+  - scope:
+      path: "pages/blog-tags.html"
+    values:
+      sitemap: false
+  - scope:
+      path: "pages/blog-archive.html"
+    values:
+      sitemap: false
+
+# Comments under posts (Giscus). Off until you fill this in and set
+# enabled: true; see _includes/comments.html for the one-time setup.
+comments:
+  enabled: false
+  repo: "hayatonasu/hayatonasu.github.io"
+  repo_id: ""
+  category: "Announcements"
+  category_id: ""
 
 # Papers, talks, notes, and blog posts all live under content/ (one file
 # per item). Papers, talks, and notes are collections with their own

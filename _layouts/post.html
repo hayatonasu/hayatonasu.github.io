@@ -42,17 +42,17 @@ Front matter understood by this layout (all optional except title/date):
                     <p><a href="{{ '/blog/' | relative_url }}">{% if lang == "ja" %}&larr; ブログ一覧に戻る{% else %}&larr; Back to Blog{% endif %}</a></p>
 
                     <h1 style="color:#42602D;"><b>{{ page.title }}</b></h1>
-                    <p class="news-date" style="font-size:0.9em; color:#777;">
+                    <p class="news-date post-meta-line">
                         {% if lang == "ja" %}{{ page.date | date: "%Y年%-m月%-d日" }}{% else %}{{ page.date | date: "%B %-d, %Y" }}{% endif %}
                         {% if page.updated %}&middot; {% if lang == "ja" %}更新: {{ page.updated | date: "%Y年%-m月%-d日" }}{% else %}updated {{ page.updated | date: "%B %-d, %Y" }}{% endif %}{% endif %}
                         {% if page.tags and page.tags.size > 0 %}
                             &middot;
-                            {% for tag in page.tags %}<a href="{{ '/blog/' | relative_url }}?tag={{ tag | url_encode }}" class="w3-tag w3-small site-tag" style="text-decoration:none;">{{ tag }}</a>{% endfor %}
+                            {% for tag in page.tags %}<a href="{{ '/blog/' | relative_url }}?tag={{ tag | url_encode }}" class="w3-tag w3-small site-tag" style="text-decoration:none; border-radius:2px;">{{ tag }}</a>{% endfor %}
                         {% endif %}
                     </p>
 
                     {% comment %} Language line: which language this is, which was the original, and a link to the other version if there is one. {% endcomment %}
-                    <p class="post-lang" style="font-size:0.85em; color:#555; margin-top:-0.5em;">
+                    <p class="post-lang">
                         {% if lang == orig %}
                             {% if lang == "ja" %}日本語で書かれた原文です。{% else %}Originally written in English.{% endif %}
                         {% else %}

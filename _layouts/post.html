@@ -47,7 +47,7 @@ Front matter understood by this layout (all optional except title/date):
                         {% if page.updated %}&middot; {% if lang == "ja" %}更新: {{ page.updated | date: "%Y年%-m月%-d日" }}{% else %}updated {{ page.updated | date: "%B %-d, %Y" }}{% endif %}{% endif %}
                         {% if page.tags and page.tags.size > 0 %}
                             &middot;
-                            {% for tag in page.tags %}<a href="{{ '/blog/tags/' | relative_url }}#{{ tag | slugify }}" class="w3-tag w3-small site-tag" style="text-decoration:none;">{{ tag }}</a>{% endfor %}
+                            {% for tag in page.tags %}<a href="{{ '/blog/' | relative_url }}?tag={{ tag | url_encode }}" class="w3-tag w3-small site-tag" style="text-decoration:none;">{{ tag }}</a>{% endfor %}
                         {% endif %}
                     </p>
 

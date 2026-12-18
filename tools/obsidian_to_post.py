@@ -22,7 +22,7 @@ What it does
   * rewrites inline math $...$ as $$...$$ so kramdown cannot mangle it
     (a lone * or _, or \\ and \\{, inside $...$ would otherwise be eaten)
   * `cover: fig.png` (optional, plus `cover_alt:`) in the note's front matter
-    becomes the head picture shown on /blog/overview/ and in link previews
+    becomes the head picture shown on the /blog/ card grid and in link previews
   * writes content/_posts/YYYY-MM-DD-<slug>.md  (a Japanese post gets -ja)
 """
 

@@ -74,7 +74,7 @@ Optional front matter: `lang` (`en` or `ja`, the language of this file,
 default `en`), `original_lang` (the language it was first written in,
 default = `lang`), `translated_by` (e.g. `claude`), `ref` (a key shared by
 the English and Japanese versions, so each links to the other), `summary`
-(one plain-text line for `/blog/`; no math), `updated` (date), `cover` and `cover_alt` (head picture, an image in `blog/images/`, shown on `/blog/overview/` and in link previews). Use
+(one plain-text line for `/blog/`; no math), `updated` (date), `cover` and `cover_alt` (head picture, an image in `blog/images/`, shown on the `/blog/` card grid and in link previews). Use
 `published: false` to keep a file out of the build.
 
 ### Bilingual posts
@@ -82,7 +82,7 @@ the English and Japanese versions, so each links to the other), `summary`
 Each language is its own file. The Japanese file's name ends in `-ja`
 (`2026-12-18-my-post-ja.md`); both carry the same `ref`. The page shows
 "Originally written in ..." or "Translated from ... by Claude" and a link to
-the other version; `/blog/` shows an EN / 日本語 badge, original vs
+the other version; `/blog/` is a card grid (head picture, title, summary) with an EN / 日本語 badge, original vs
 translation, and a language filter.
 
 ### From an Obsidian note (`tools/`)

@@ -14,6 +14,18 @@ permalink: /blog/
         <link rel="stylesheet" href="{{ '/assets/fonts/academicons-1.9.4/css/academicons.min.css' | relative_url }}"/>
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
         <link href="{{ '/assets/css/style.css' | relative_url }}" rel="stylesheet" type="text/css" media="all">
+        <style>
+            .post-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:1em; padding:0; list-style:none; }
+            .post-card { border:1px solid #ddd; border-radius:6px; overflow:hidden; background:#fff; display:flex; flex-direction:column; }
+            .post-card-link { text-decoration:none; color:inherit; display:block; flex:1; }
+            .post-card img, .post-card .post-card-ph { width:100%; aspect-ratio:16/10; object-fit:cover; display:block; background:#eef2ea; }
+            .post-card-ph { display:flex; align-items:center; justify-content:center; color:#42602D; font-size:2em; }
+            .post-card-body { padding:0.6em 0.8em 0.4em; }
+            .post-card-title { font-weight:bold; color:#42602D; }
+            .post-card-meta { font-size:0.78em; color:#777; margin-bottom:0.2em; }
+            .post-card-summary { font-size:0.85em; color:#444; margin-top:0.3em; }
+            .post-card-foot { padding:0 0.8em 0.7em; }
+        </style>
     </head>
     <body class="w3-light-grey">
 
@@ -36,39 +48,45 @@ permalink: /blog/
                             <button type="button" class="w3-button w3-small w3-border" data-lang="en">English</button>
                             <button type="button" class="w3-button w3-small w3-border" data-lang="ja">日本語</button>
                         </p>
-                        <ul id="post-list" style="list-style:none; padding-left:0;">
+                        <ul id="post-list" class="post-grid">
                         {% for post in posts %}
                             {% assign plang = post.lang | default: "en" %}
                             {% assign porig = post.original_lang | default: plang %}
-                            <li data-lang="{{ plang }}" style="border-left:3px solid #42602D; padding:0.75em 0 0.75em 1em; margin-bottom:0.75em;">
-                                <div style="font-size:0.78em; color:#777; margin-bottom:0.2em;">
-                                    {{ post.date | date: "%b %-d, %Y" }}
-                                    &middot;
-                                    <span class="w3-tag w3-small w3-light-grey w3-border">{% if plang == "ja" %}日本語{% else %}EN{% endif %}</span>
-                                    {% if plang == porig %}original{% else %}translation{% endif %}
-                                    {% if post.ref %}
-                                        {% assign sibs = posts | where: "ref", post.ref %}
-                                        {% for s in sibs %}{% unless s.url == post.url %}
-                                            &middot; <a href="{{ s.url | relative_url }}">{% if s.lang == "ja" %}日本語版{% else %}English version{% endif %}</a>
-                                        {% endunless %}{% endfor %}
+                            <li class="post-card" data-lang="{{ plang }}">
+                                <a href="{{ post.url | relative_url }}" class="post-card-link">
+                                    {% if post.cover %}
+                                        <img src="{{ post.cover | relative_url }}" alt="{{ post.cover_alt | default: post.title | escape }}" loading="lazy">
+                                    {% else %}
+                                        <div class="post-card-ph" aria-hidden="true">{{ post.title | strip_html | slice: 0, 1 }}</div>
                                     {% endif %}
-                                </div>
-                                <a href="{{ post.url | relative_url }}" class="entry-title" lang="{{ plang }}" style="font-size:1.1em; font-weight:bold; color:#42602D; text-decoration:none;">{{ post.title }}</a>
-                                {% if post.tags and post.tags.size > 0 %}
+                                    <div class="post-card-body">
+                                        <div class="post-card-meta">
+                                            {{ post.date | date: "%b %-d, %Y" }} &middot;
+                                            <span class="w3-tag w3-small w3-light-grey w3-border">{% if plang == "ja" %}日本語{% else %}EN{% endif %}</span>
+                                            {% if plang == porig %}original{% else %}translation{% endif %}
+                                        </div>
+                                        <div class="post-card-title" lang="{{ plang }}">{{ post.title }}</div>
+                                        {% comment %}
+                                          `summary` is plain text. The auto excerpt is only a fallback and is
+                                          skipped when it contains math (this page does not load MathJax).
+                                        {% endcomment %}
+                                        {% if post.summary %}
+                                            <div class="post-card-summary" lang="{{ plang }}">{{ post.summary | strip_html | truncate: 140 }}</div>
+                                        {% else %}
+                                            {% assign ex = post.excerpt | strip_html | strip_newlines %}
+                                            {% unless ex == "" or ex contains "$" or ex contains "\(" or ex contains "\[" %}
+                                                <div class="post-card-summary" lang="{{ plang }}">{{ ex | truncate: 140 }}</div>
+                                            {% endunless %}
+                                        {% endif %}
+                                    </div>
+                                </a>
+                                {% assign sibs = "" | split: "" %}
+                                {% if post.ref %}{% assign sibs = posts | where: "ref", post.ref %}{% endif %}
+                                {% if post.tags.size > 0 or sibs.size > 1 %}
+                                <div class="post-card-foot">
                                     {% for tag in post.tags %}<a href="{{ '/blog/tags/' | relative_url }}#{{ tag | slugify }}" class="w3-tag w3-small site-tag" style="text-decoration:none;">{{ tag }}</a>{% endfor %}
-                                {% endif %}
-                                {% comment %}
-                                  Use `summary` (plain text). The auto excerpt is only a fallback,
-                                  and is skipped when it contains math, because this page does not
-                                  load MathJax and would show raw delimiters.
-                                {% endcomment %}
-                                {% if post.summary %}
-                                    <p lang="{{ plang }}" style="margin:0.3em 0 0; color:#444;">{{ post.summary | strip_html | truncate: 220 }}</p>
-                                {% else %}
-                                    {% assign ex = post.excerpt | strip_html | strip_newlines %}
-                                    {% unless ex == "" or ex contains "$" or ex contains "\(" or ex contains "\[" %}
-                                        <p lang="{{ plang }}" style="margin:0.3em 0 0; color:#444;">{{ ex | truncate: 220 }}</p>
-                                    {% endunless %}
+                                    {% for s in sibs %}{% unless s.url == post.url %}<a href="{{ s.url | relative_url }}" style="font-size:0.8em;">{% if s.lang == "ja" %}日本語版{% else %}English version{% endif %}</a>{% endunless %}{% endfor %}
+                                </div>
                                 {% endif %}
                             </li>
                         {% endfor %}

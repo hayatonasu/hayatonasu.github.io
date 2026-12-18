@@ -28,10 +28,6 @@ defaults:
     values:
       sitemap: false
   - scope:
-      path: "pages/blog-overview.html"
-    values:
-      sitemap: false
-  - scope:
       path: "pages/blog-tags.html"
     values:
       sitemap: false

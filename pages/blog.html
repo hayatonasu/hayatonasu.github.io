@@ -14,22 +14,6 @@ permalink: /blog/
         <link rel="stylesheet" href="{{ '/assets/fonts/academicons-1.9.4/css/academicons.min.css' | relative_url }}"/>
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
         <link href="{{ '/assets/css/style.css' | relative_url }}" rel="stylesheet" type="text/css" media="all">
-        <style>
-            .post-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:1em; padding:0; list-style:none; }
-            .post-card { border:1px solid #ddd; border-radius:6px; overflow:hidden; background:#fff; display:flex; flex-direction:column; }
-            .post-card-link { text-decoration:none; color:inherit; display:block; flex:1; }
-            .post-card img, .post-card .post-card-ph { width:100%; aspect-ratio:16/10; object-fit:cover; display:block; background:#eef2ea; }
-            .post-card-ph { display:flex; align-items:center; justify-content:center; color:#42602D; font-size:2em; }
-            .post-card-body { padding:0.6em 0.8em 0.4em; }
-            .post-card-title { font-weight:bold; color:#42602D; }
-            .post-card-meta { font-size:0.78em; color:#777; margin-bottom:0.2em; }
-            .post-card-summary { font-size:0.85em; color:#444; margin-top:0.3em; }
-            .post-card-foot { padding:0 0.8em 0.7em; }
-            .post-rows { grid-template-columns:1fr; gap:0.4em; }
-            .post-rows .post-card img, .post-rows .post-card .post-card-ph { display:none; }
-            .post-rows .post-card { border-width:0 0 1px 0; border-radius:0; }
-            .year-head { grid-column:1 / -1; list-style:none; font-weight:bold; font-size:1.1em; color:#42602D; border-bottom:2px solid #42602D; margin-top:0.6em; }
-        </style>
     </head>
     <body class="w3-light-grey">
 
@@ -48,29 +32,29 @@ permalink: /blog/
                     {% else %}
                         {% capture tag_words %}{% for t in site.tags %}{{ t[0] }}|{% endfor %}{% endcapture %}
                         {% assign tag_names = tag_words | split: "|" | sort %}
-                        <div id="tag-bar" style="font-size:0.9em; margin-bottom:0.6em;">
-                            <input type="search" id="blog-search" placeholder="Search title, summary, tags" aria-label="Search posts" class="w3-input w3-border w3-small" style="max-width:20em; display:inline-block; margin-right:0.6em;">
-                            {% for name in tag_names %}{% if name != "" %}<button type="button" class="w3-tag w3-small site-tag tag-btn" data-tag="{{ name | escape }}" style="border:0; cursor:pointer;">{{ name }} ({{ site.tags[name].size }})</button> {% endif %}{% endfor %}
+                        <div id="tag-bar" class="tag-bar">
+                            <input type="search" id="blog-search" placeholder="Search title, summary, tags" aria-label="Search posts" class="blog-search">
+                            {% for name in tag_names %}{% if name != "" %}<button type="button" class="tag-btn" data-tag="{{ name | escape }}">{{ name }} ({{ site.tags[name].size }})</button> {% endif %}{% endfor %}
                         </div>
-                        <div id="blog-controls" style="font-size:0.9em; margin-bottom:0.8em;">
-                            <span>Language:</span>
+                        <div id="blog-controls" class="blog-controls">
+                            <span class="ctl-set"><span>Language</span>
                             <span class="ctl-group" data-ctl="lang">
-                                <button type="button" class="w3-button w3-small w3-border" data-val="all">All</button>
-                                <button type="button" class="w3-button w3-small w3-border" data-val="en">English</button>
-                                <button type="button" class="w3-button w3-small w3-border" data-val="ja">日本語</button>
-                            </span>
-                            <span style="margin-left:1em;">View:</span>
+                                <button type="button" class="ctl" data-val="all">All</button>
+                                <button type="button" class="ctl" data-val="en">English</button>
+                                <button type="button" class="ctl" data-val="ja">日本語</button>
+                            </span></span>
+                            <span class="ctl-set"><span>View</span>
                             <span class="ctl-group" data-ctl="view">
-                                <button type="button" class="w3-button w3-small w3-border" data-val="cards">Cards</button>
-                                <button type="button" class="w3-button w3-small w3-border" data-val="list">List</button>
-                            </span>
-                            <span style="margin-left:1em;">Sort:</span>
+                                <button type="button" class="ctl" data-val="cards">Cards</button>
+                                <button type="button" class="ctl" data-val="list">List</button>
+                            </span></span>
+                            <span class="ctl-set"><span>Sort</span>
                             <span class="ctl-group" data-ctl="sort">
-                                <button type="button" class="w3-button w3-small w3-border" data-val="new">Newest</button>
-                                <button type="button" class="w3-button w3-small w3-border" data-val="old">Oldest</button>
-                                <button type="button" class="w3-button w3-small w3-border" data-val="title">Title A&ndash;Z</button>
-                                <button type="button" class="w3-button w3-small w3-border" data-val="year">By year</button>
-                            </span>
+                                <button type="button" class="ctl" data-val="new">Newest</button>
+                                <button type="button" class="ctl" data-val="old">Oldest</button>
+                                <button type="button" class="ctl" data-val="title">Title A&ndash;Z</button>
+                                <button type="button" class="ctl" data-val="year">By year</button>
+                            </span></span>
                         </div>
                         <ul id="post-list" class="post-grid">
                         {% for post in posts %}
@@ -85,9 +69,9 @@ permalink: /blog/
                                     {% endif %}
                                     <div class="post-card-body">
                                         <div class="post-card-meta">
-                                            {{ post.date | date: "%b %-d, %Y" }} &middot;
-                                            <span class="w3-tag w3-small w3-light-grey w3-border">{% if plang == "ja" %}日本語{% else %}EN{% endif %}</span>
-                                            {% if plang == porig %}original{% else %}translation{% endif %}
+                                            <span>{{ post.date | date: "%b %-d, %Y" }}</span>
+                                            <span lang="{{ plang }}">{% if plang == "ja" %}日本語{% else %}English{% endif %}</span>
+                                            <span>{% if plang == porig %}original{% else %}translation{% endif %}</span>
                                         </div>
                                         <div class="post-card-title" lang="{{ plang }}">{{ post.title }}</div>
                                         {% comment %}
@@ -108,8 +92,8 @@ permalink: /blog/
                                 {% if post.ref %}{% assign sibs = posts | where: "ref", post.ref %}{% endif %}
                                 {% if post.tags.size > 0 or sibs.size > 1 %}
                                 <div class="post-card-foot">
-                                    {% for tag in post.tags %}<button type="button" class="w3-tag w3-small site-tag tag-btn" data-tag="{{ tag | escape }}" style="border:0; cursor:pointer;">{{ tag }}</button>{% endfor %}
-                                    {% for s in sibs %}{% unless s.url == post.url %}<a href="{{ s.url | relative_url }}" style="font-size:0.8em;">{% if s.lang == "ja" %}日本語版{% else %}English version{% endif %}</a>{% endunless %}{% endfor %}
+                                    {% for tag in post.tags %}<button type="button" class="tag-btn" data-tag="{{ tag | escape }}">{{ tag }}</button>{% endfor %}
+                                    {% for s in sibs %}{% unless s.url == post.url %}<a href="{{ s.url | relative_url }}">{% if s.lang == "ja" %}日本語版{% else %}English version{% endif %}</a>{% endunless %}{% endfor %}
                                 </div>
                                 {% endif %}
                             </li>
@@ -161,14 +145,14 @@ permalink: /blog/
                                 Array.prototype.forEach.call(document.querySelectorAll('.tag-btn'), function (b) {
                                     var on = state.tag !== '' && b.getAttribute('data-tag') === state.tag;
                                     b.setAttribute('aria-pressed', on ? 'true' : 'false');
-                                    b.style.outline = on ? '2px solid #42602D' : '';
+                                    
                                 });
                                 Array.prototype.forEach.call(document.querySelectorAll('#blog-controls .ctl-group'), function (g) {
                                     var key = g.getAttribute('data-ctl');
                                     Array.prototype.forEach.call(g.querySelectorAll('button'), function (b) {
                                         var on = b.getAttribute('data-val') === state[key];
                                         b.setAttribute('aria-pressed', on ? 'true' : 'false');
-                                        b.classList.toggle('w3-green', on);
+                                        b.classList.toggle('is-on', on);
                                     });
                                 });
                             }

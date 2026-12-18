@@ -39,7 +39,18 @@ Front matter understood by this layout (all optional except title/date):
             <div id="main" class="w3-white w3-row-padding w3-margin-top" style="margin-left:3%;">
                 <div class="w3-container">
 
-                    <p><a href="{{ '/blog/' | relative_url }}">{% if lang == "ja" %}&larr; ブログ一覧に戻る{% else %}&larr; Back to Blog{% endif %}</a></p>
+                    <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0.5em;">
+                        <a href="{{ '/blog/' | relative_url }}">{% if lang == "ja" %}&larr; ブログ一覧に戻る{% else %}&larr; Back to Blog{% endif %}</a>
+                        {% if siblings.size > 1 %}
+                        <span class="lang-switch" style="font-size:0.9em;">
+                            {% assign codes = "en,ja" | split: "," %}
+                            {% for code in codes %}
+                                {% assign v = siblings | where: "lang", code | first %}
+                                {% if v %}{% if v.url == page.url %}<b>{% if code == "ja" %}日本語{% else %}English{% endif %}</b>{% else %}<a href="{{ v.url | relative_url }}" hreflang="{{ code }}">{% if code == "ja" %}日本語{% else %}English{% endif %}</a>{% endif %}{% unless forloop.last %} | {% endunless %}{% endif %}
+                            {% endfor %}
+                        </span>
+                        {% endif %}
+                    </div>
 
                     <h1 style="color:#42602D;"><b>{{ page.title }}</b></h1>
                     <p class="news-date" style="font-size:0.9em; color:#777;">
@@ -62,9 +73,6 @@ Front matter understood by this layout (all optional except title/date):
                                 Translated from the {% if orig == "ja" %}Japanese {% endif %}original{% if page.translated_by == "claude" %} by Claude{% elsif page.translated_by %} by {{ page.translated_by }}{% endif %}.
                             {% endif %}
                         {% endif %}
-                        {% for s in siblings %}{% unless s.url == page.url %}
-                            &middot; <a href="{{ s.url | relative_url }}" hreflang="{{ s.lang | default: 'en' }}">{% if s.lang == "ja" %}日本語版{% else %}English version{% endif %}</a>
-                        {% endunless %}{% endfor %}
                     </p>
 
                     {% comment %}

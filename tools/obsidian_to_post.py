@@ -21,6 +21,8 @@ What it does
   * turns "> [!note] Title" callouts into blockquotes with a bold title
   * rewrites inline math $...$ as $$...$$ so kramdown cannot mangle it
     (a lone * or _, or \\ and \\{, inside $...$ would otherwise be eaten)
+  * `cover: fig.png` (optional, plus `cover_alt:`) in the note's front matter
+    becomes the head picture shown on /blog/overview/ and in link previews
   * writes content/_posts/YYYY-MM-DD-<slug>.md  (a Japanese post gets -ja)
 """
 
@@ -375,6 +377,15 @@ def main(argv=None):
 
     ctx = {"warnings": warnings, "errors": errors, "image": image}
     new_body = convert_body(body, ctx)
+    cover = ""
+    if meta.get("cover"):
+        raw = str(meta["cover"]).strip()
+        raw = re.sub(r"^!?\[\[|\]\]$", "", raw).split("|")[0].strip()
+        if Path(raw).suffix.lower() not in IMAGE_EXT:
+            errors.append("cover must be an image file name, got %r" % raw)
+        else:
+            cover = image(raw) or ""
+    cover_alt = str(meta.get("cover_alt") or "").strip()
     lint(new_body, warnings)
 
     if not summary:
@@ -391,6 +402,9 @@ def main(argv=None):
     fm.append("ref: " + ref)
     if summary:
         fm.append("summary: " + yaml_str(summary))
+    if cover:
+        fm.append("cover: " + cover)
+        fm.append("cover_alt: " + yaml_str(cover_alt or title))
     if tags:
         fm.append("tags: [" + ", ".join(tags) + "]")
     if updated:

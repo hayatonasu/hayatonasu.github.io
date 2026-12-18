@@ -1,8 +1,25 @@
+{% comment %}
+Front matter understood by this layout (all optional except title/date):
+  lang           language of THIS page: en | ja            (default en)
+  original_lang  language the author first wrote it in      (default = lang)
+  translated_by  who translated it, e.g. claude             (only if lang != original_lang)
+  ref            key shared by the EN and JA versions of one post
+  summary        one plain-text line (no math) for /blog/ and <meta description>
+  updated        date of the last substantial edit
+  tags           list of tags
+{% endcomment %}
+{% assign lang = page.lang | default: "en" %}
+{% assign orig = page.original_lang | default: lang %}
+{% assign siblings = "" | split: "" %}
+{% if page.ref %}{% assign siblings = site.posts | where: "ref", page.ref %}{% endif %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ lang }}">
     <head>
         <meta charset="utf-8">
-        <meta name="description" content="{{ page.excerpt | strip_html | strip_newlines | truncate: 160 | default: 'Blog post by Hayato Nasu.' }}">
+        {% assign ex = page.excerpt | strip_html | strip_newlines %}
+        <meta name="description" content="{% if page.summary %}{{ page.summary | strip_html | escape }}{% elsif ex == "" or ex contains "$" or ex contains "\(" or ex contains "\[" %}Blog post by Hayato Nasu.{% else %}{{ ex | truncate: 160 | escape }}{% endif %}">
+        {% for s in siblings %}{% unless s.url == page.url %}<link rel="alternate" hreflang="{{ s.lang | default: 'en' }}" href="{{ s.url | absolute_url }}">
+        {% endunless %}{% endfor %}
         <title>{{ page.title }} &middot; Hayato Nasu</title>
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="stylesheet" href="{{ '/assets/css/vendor/w3pro.css' | relative_url }}">
@@ -21,15 +38,32 @@
             <div id="main" class="w3-white w3-row-padding w3-margin-top" style="margin-left:3%;">
                 <div class="w3-container">
 
-                    <p><a href="{{ '/blog/' | relative_url }}">&larr; Back to Blog</a></p>
+                    <p><a href="{{ '/blog/' | relative_url }}">{% if lang == "ja" %}&larr; ブログ一覧に戻る{% else %}&larr; Back to Blog{% endif %}</a></p>
 
                     <h1 style="color:#42602D;"><b>{{ page.title }}</b></h1>
                     <p class="news-date" style="font-size:0.9em; color:#777;">
-                        {{ page.date | date: "%B %-d, %Y" }}
+                        {% if lang == "ja" %}{{ page.date | date: "%Y年%-m月%-d日" }}{% else %}{{ page.date | date: "%B %-d, %Y" }}{% endif %}
+                        {% if page.updated %}&middot; {% if lang == "ja" %}更新: {{ page.updated | date: "%Y年%-m月%-d日" }}{% else %}updated {{ page.updated | date: "%B %-d, %Y" }}{% endif %}{% endif %}
                         {% if page.tags and page.tags.size > 0 %}
                             &middot;
                             {% for tag in page.tags %}<span class="w3-tag w3-small site-tag">{{ tag }}</span>{% endfor %}
                         {% endif %}
+                    </p>
+
+                    {% comment %} Language line: which language this is, which was the original, and a link to the other version if there is one. {% endcomment %}
+                    <p class="post-lang" style="font-size:0.85em; color:#555; margin-top:-0.5em;">
+                        {% if lang == orig %}
+                            {% if lang == "ja" %}日本語で書かれた原文です。{% else %}Originally written in English.{% endif %}
+                        {% else %}
+                            {% if lang == "ja" %}
+                                この記事は{% if orig == "en" %}英語{% else %}原文{% endif %}からの翻訳です{% if page.translated_by == "claude" %}(Claudeによる翻訳){% elsif page.translated_by %}({{ page.translated_by }}による翻訳){% endif %}。
+                            {% else %}
+                                Translated from the {% if orig == "ja" %}Japanese {% endif %}original{% if page.translated_by == "claude" %} by Claude{% elsif page.translated_by %} by {{ page.translated_by }}{% endif %}.
+                            {% endif %}
+                        {% endif %}
+                        {% for s in siblings %}{% unless s.url == page.url %}
+                            &middot; <a href="{{ s.url | relative_url }}" hreflang="{{ s.lang | default: 'en' }}">{% if s.lang == "ja" %}日本語版{% else %}English version{% endif %}</a>
+                        {% endunless %}{% endfor %}
                     </p>
 
                     {% comment %}

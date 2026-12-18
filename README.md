@@ -70,6 +70,43 @@ tags: [optional, tags]
 It will be published at `/blog/YYYY/MM/DD/slug/` (see `permalink` in
 `_config.yml`) and listed on `/blog/`.
 
+Optional front matter: `lang` (`en` or `ja`, the language of this file,
+default `en`), `original_lang` (the language it was first written in,
+default = `lang`), `translated_by` (e.g. `claude`), `ref` (a key shared by
+the English and Japanese versions, so each links to the other), `summary`
+(one plain-text line for `/blog/`; no math), `updated` (date). Use
+`published: false` to keep a file out of the build.
+
+### Bilingual posts
+
+Each language is its own file. The Japanese file's name ends in `-ja`
+(`2026-12-18-my-post-ja.md`); both carry the same `ref`. The page shows
+"Originally written in ..." or "Translated from ... by Claude" and a link to
+the other version; `/blog/` shows an EN / 日本語 badge, original vs
+translation, and a language filter.
+
+### From an Obsidian note (`tools/`)
+
+In the note's front matter put `publish: true`, a `title`, and optionally
+`tags`, `summary`, `lang`, `original_lang`, `slug`, `date`, `updated`.
+Then, from the repo root:
+
+```bash
+tools/new_post.sh path/to/note.md --slug my-post            # English original
+tools/new_post.sh path/to/note-ja.md --slug my-post --lang ja \
+    --original-lang en --translated-by claude --date 2026-12-18   # its translation
+```
+
+This cuts a branch `post/my-post` from `public`, converts the note
+(`tools/obsidian_to_post.py`), and commits. Add `--push` to push the
+branch; merging it into `public` is what makes it live. Only the one note
+you name is read. The converter deletes `%% comments %%`, turns
+`[[wikilinks]]` into plain text (and lists them), refuses `![[note]]`
+embeds, copies embedded images to `blog/images/`, and writes inline
+`$...$` as `$$...$$` so kramdown cannot mangle `*`, `_` or `\\` in formulas.
+Run `python3 tools/obsidian_to_post.py note.md --slug x --dry-run` to see the
+result without writing anything.
+
 Math: use `$...$` for inline math and `$$...$$` for display math;
 both are rendered client-side by MathJax v3 (configured in
 `_layouts/post.html`).

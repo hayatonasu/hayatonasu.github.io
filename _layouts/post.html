@@ -18,6 +18,7 @@ Front matter understood by this layout (all optional except title/date):
         <meta charset="utf-8">
         {% assign ex = page.excerpt | strip_html | strip_newlines %}
         <meta name="description" content="{% if page.summary %}{{ page.summary | strip_html | escape }}{% elsif ex == "" or ex contains "$" or ex contains "\(" or ex contains "\[" %}Blog post by Hayato Nasu.{% else %}{{ ex | truncate: 160 | escape }}{% endif %}">
+        {% if page.cover %}<meta property="og:image" content="{{ page.cover | absolute_url }}">{% endif %}
         {% for s in siblings %}{% unless s.url == page.url %}<link rel="alternate" hreflang="{{ s.lang | default: 'en' }}" href="{{ s.url | absolute_url }}">
         {% endunless %}{% endfor %}
         <title>{{ page.title }} &middot; Hayato Nasu</title>

@@ -74,7 +74,7 @@ Optional front matter: `lang` (`en` or `ja`, the language of this file,
 default `en`), `original_lang` (the language it was first written in,
 default = `lang`), `translated_by` (e.g. `claude`), `ref` (a key shared by
 the English and Japanese versions, so each links to the other), `summary`
-(one plain-text line for `/blog/`; no math), `updated` (date). Use
+(one plain-text line for `/blog/`; no math), `updated` (date), `cover` and `cover_alt` (head picture, an image in `blog/images/`, shown on `/blog/overview/` and in link previews). Use
 `published: false` to keep a file out of the build.
 
 ### Bilingual posts

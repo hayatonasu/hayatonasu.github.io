@@ -7,13 +7,10 @@
     --mist: #eef2ea;
     --rule: #cfd8c9;
     --muted: #5d695f;
-    --serif: "Source Serif 4", "Noto Serif JP", Georgia, "Hiragino Mincho ProN", serif;
-    --sans: "IBM Plex Sans", "IBM Plex Sans JP", "Helvetica Neue", "Hiragino Sans", sans-serif;
+    --serif: "Helvetica Neue", sans-serif;
+    --sans: "Helvetica Neue", sans-serif;
 }
-.blog-page #main { font-family: var(--serif); }
-.blog-page #main h1 { font-family: var(--serif); font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 600; letter-spacing: -0.01em; }
-.blog-page #main p, .blog-page #main li { font-family: var(--serif); }
-.blog-page button, .blog-page input { font-family: var(--sans); }
+.blog-page button, .blog-page input { font-family: inherit; }
 .blog-page a:focus-visible, .blog-page button:focus-visible, .blog-page input:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
 
 /* Blog */

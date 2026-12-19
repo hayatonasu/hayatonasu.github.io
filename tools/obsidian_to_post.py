@@ -23,6 +23,9 @@ What it does
     (a lone * or _, or \\ and \\{, inside $...$ would otherwise be eaten)
   * `cover: fig.png` (optional, plus `cover_alt:`) in the note's front matter
     becomes the head picture shown on the /blog/ card grid and in link previews
+  * removes ```dataview``` / ```dataviewjs``` blocks, makes each line its own
+    paragraph (as Obsidian shows it; --join-lines to turn off) and turns the
+    note's # headings into ## (the post title is the page's top heading)
   * writes content/_posts/YYYY-MM-DD-<slug>.md  (a Japanese post gets -ja)
 """
 
@@ -183,7 +186,7 @@ def split_code(body):
 
 
 DISPLAY_RE = re.compile(r"(?<!\\)\$\$(.+?)(?<!\\)\$\$", re.S)
-INLINE_RE = re.compile(r"(?<![\\$\w])\$(?=[^\s$])([^$\n]+?)(?<=[^\s\\$])\$(?![\d$])")
+INLINE_RE = re.compile(r"(?<![\\$A-Za-z0-9_])\$(?=[^\s$])([^$\n]+?)(?<=[^\s\\$])\$(?![\d$])")
 
 
 def convert_math(txt, warnings):
@@ -219,7 +222,8 @@ def convert_text(txt, ctx):
         target = target.split("#")[0].strip()
         if Path(target).suffix.lower() in IMAGE_EXT:
             url = ctx["image"](target)
-            ial = '{: width="%s"}' % size.strip() if size.strip().isdigit() else ""
+            ial = ('{: width="%s" style="max-width:100%%; height:auto;"}' % size.strip()
+                   if size.strip().isdigit() else "")
             return "![](%s)%s" % (url, ial) if url else ""
         ctx["errors"].append(
             "embed of another note ![[%s]] - its text would be published; "
@@ -262,11 +266,60 @@ def convert_text(txt, ctx):
     return convert_math(txt, w)
 
 
+PLUGIN_FENCE_RE = re.compile(r"^(```|~~~)[ \t]*(dataview|dataviewjs|query|tasks|base)\b.*?^\1[ \t]*$\n?",
+                             re.S | re.M | re.I)
+BLOCK_START_RE = re.compile(r"^\s*(\||>|[-*+] |\d+[.)] |#|<|\{:|```|~~~|\$\$)")
+
+
+def obsidian_lines(body):
+    """Obsidian shows every line break; kramdown joins lines into one
+    paragraph. Turn each plain text line into its own paragraph, leaving
+    tables, lists, quotes, headings, code and display math alone. Also make
+    sure every heading has a blank line before it."""
+    out, in_math, in_code = [], False, False
+    lines = body.split("\n")
+    for i, line in enumerate(lines):
+        st = line.strip()
+        if not in_math and re.match(r"^(```|~~~)", st):
+            in_code = not in_code
+        elif not in_code and st == "$$":
+            in_math = not in_math
+        if (not in_code and not in_math and st.startswith("#") and out
+                and out[-1].strip() != ""):
+            out.append("")
+        out.append(line)
+        nxt = lines[i + 1].strip() if i + 1 < len(lines) else ""
+        if (in_code or in_math or not st or not nxt
+                or BLOCK_START_RE.match(line) or BLOCK_START_RE.match(nxt)
+                or line.endswith("  ")):
+            continue
+        out.append("")
+    return "\n".join(out)
+
+
+def shift_headings(body):
+    """The page title is already the <h1>, so the note's top headings
+    become <h2>."""
+    levels = [len(m.group(1)) for m in re.finditer(r"^(#{1,6})\s", body, re.M)]
+    if not levels or min(levels) >= 2:
+        return body
+    return re.sub(r"^(#{1,5})(\s)", lambda m: "#" * (len(m.group(1)) + 1) + m.group(2), body, flags=re.M)
+
+
 def convert_body(body, ctx):
+    def drop(m):
+        ctx["warnings"].append("removed a ```%s``` block (Obsidian plugin code "
+                               "would show as raw code on the site)" % m.group(2))
+        return ""
+    body = PLUGIN_FENCE_RE.sub(drop, body)
     out = []
     for is_code, piece in split_code(body):
         out.append(piece if is_code else convert_text(piece, ctx))
     body = "".join(out)
+    body = re.sub(r"\n{3,}", "\n\n", body)
+    if ctx.get("line_breaks", True):
+        body = obsidian_lines(body)
+    body = shift_headings(body)
     body = re.sub(r"\n{3,}", "\n\n", body).strip() + "\n"
     return body
 
@@ -305,6 +358,9 @@ def main(argv=None):
                     "(default: the note's own folder, then its 'attachments' subfolder)")
     ap.add_argument("--force", action="store_true", help="ignore the publish: true check")
     ap.add_argument("--overwrite", action="store_true", help="replace an existing post file")
+    ap.add_argument("--join-lines", action="store_true",
+                    help="keep Markdown's rule that single line breaks join into one paragraph "
+                         "(default: each line is its own paragraph, as Obsidian shows it)")
     ap.add_argument("--dry-run", action="store_true", help="print the result, write nothing")
     a = ap.parse_args(argv)
 
@@ -375,7 +431,8 @@ def main(argv=None):
         copies.append((src, images_dir / name))
         return "/blog/images/" + name
 
-    ctx = {"warnings": warnings, "errors": errors, "image": image}
+    ctx = {"warnings": warnings, "errors": errors, "image": image,
+           "line_breaks": not a.join_lines}
     new_body = convert_body(body, ctx)
     cover = ""
     if meta.get("cover"):

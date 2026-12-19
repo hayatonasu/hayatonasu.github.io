@@ -2,15 +2,16 @@
 Shared nav bar: just the tabs row now — no brand name (the Home tab
 covers that job, and repeating the name on every page was redundant).
 Pass which tab is current via `active`: home | papers | talks | blog | others | notejapanese.
-The Blog tab is intentionally omitted (semi-confidential for now) — the
-`blog` value for `active` is still accepted so post.html doesn't break,
-it just won't visibly highlight anything.
+The Blog tab covers /blog/ and every post under it. If index.html's
+hard-coded copy of this nav (it has no front matter, so it can't use this
+include) is changed, change it here too.
 {% endcomment %}
 <nav class="site-nav">
     <div class="site-nav-tabs">
         <a href="{{ '/' | relative_url }}"{% if include.active == "home" %} class="site-nav-active"{% endif %}>Home</a>
         <a href="{{ '/papers/' | relative_url }}"{% if include.active == "papers" %} class="site-nav-active"{% endif %}>Research Papers</a>
         <a href="{{ '/talks/' | relative_url }}"{% if include.active == "talks" %} class="site-nav-active"{% endif %}>Research Talks</a>
+        <a href="{{ '/blog/' | relative_url }}"{% if include.active == "blog" %} class="site-nav-active"{% endif %}>Blog</a>
         <a href="{{ '/others/' | relative_url }}"{% if include.active == "others" %} class="site-nav-active"{% endif %}>Others</a>
         <a href="{{ '/notejapanese/' | relative_url }}"{% if include.active == "notejapanese" %} class="site-nav-active"{% endif %}>日本語ノート</a>
     </div>

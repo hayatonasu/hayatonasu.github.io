@@ -2,7 +2,7 @@
 layout: note
 title: "Notes on concrete sheaves and generated spaces"
 date: 2026-04-23
-extra: "Version 0.1, personal notes"
+extra: "Version 0.3, personal notes"
 pdf: /pdfs/papers/concretesheaves.pdf
 tags: [1-category, topology]
 standalone: false

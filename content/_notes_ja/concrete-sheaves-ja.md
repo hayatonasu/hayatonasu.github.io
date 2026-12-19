@@ -5,7 +5,7 @@ date: 2026-12-18
 extra: "2026 Category Theory Advent Calendar"
 link: https://adventar.org/calendars/12973
 pdf: /pdfs/papers/concretesheaves_ja.pdf   
-tags: [enriched category]
+tags: [1-category, topology]
 standalone: false
 ---
 

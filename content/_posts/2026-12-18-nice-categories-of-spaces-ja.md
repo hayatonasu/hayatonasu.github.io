@@ -10,7 +10,7 @@ cover: /blog/images/nice-categories-of-spaces-ja-IMG_2572.jpg
 cover_alt: "空間の圏を良くする"
 ---
 
-このブログポストは2026年圏論アドベントカレンダーの記事として、筆者が前に書いた[ノート(英語）](https://hayatonasu.github.io/pdfs/papers/concretesheaves.pdf)の直観を重視したイントロとして書かれました。数学的に厳密な主張はそちらを参照してください。（今回これを投稿するにあたり元のノートをClaudeに翻訳させたので詳しく知りたい人はよければ[日本語版ノート](https://hayatonasu.github.io/pdfs/papers/concretesheaves_ja.pdf)もご覧ください。）
+このブログポストは[2026年圏論アドベントカレンダー](https://adventar.org/calendars/12973) 12日目の記事です。筆者が前に書いた[ノート(英語）](https://hayatonasu.github.io/pdfs/papers/concretesheaves.pdf)の直観を重視したイントロとして書かれました。数学的に厳密な主張はそちらを参照してください。（今回これを投稿するにあたり元のノートをClaudeに翻訳させたので詳しく知りたい人はよければ[日本語版ノート](https://hayatonasu.github.io/pdfs/papers/concretesheaves_ja.pdf)もご覧ください。）
 
 ## だいたいの空間の圏はあんまり性質がよくない
 

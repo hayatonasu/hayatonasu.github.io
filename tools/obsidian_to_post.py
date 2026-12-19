@@ -23,6 +23,8 @@ What it does
     (a lone * or _, or \\ and \\{, inside $...$ would otherwise be eaten)
   * `cover: fig.png` (optional, plus `cover_alt:`) in the note's front matter
     becomes the head picture shown on the /blog/ card grid and in link previews
+  * writes "|" inside inline math as \\vert (kramdown would otherwise turn the
+    whole line into a table)
   * removes ```dataview``` / ```dataviewjs``` blocks, makes each line its own
     paragraph (as Obsidian shows it; --join-lines to turn off) and turns the
     note's # headings into ## (the post title is the page's top heading)
@@ -57,6 +59,8 @@ def _scalar(v):
             except ValueError:
                 pass
         return v[1:-1]
+    if v.lower() in ("null", "~"):
+        return ""
     if v.lower() in ("true", "yes"):
         return True
     if v.lower() in ("false", "no"):
@@ -199,7 +203,11 @@ def convert_math(txt, warnings):
     txt = DISPLAY_RE.sub(hold_display, txt)
 
     def inline(m):
-        return "$$" + m.group(1) + "$$"
+        # kramdown splits any line containing "|" into table cells, even
+        # inside math, so pipes in inline formulas become \vert / \Vert.
+        tex = m.group(1).replace("\\|", "\\Vert ")
+        tex = re.sub(r"(?<!\\)\|", r"\\vert ", tex)
+        return "$$" + tex + "$$"
 
     txt = INLINE_RE.sub(inline, txt)
 
